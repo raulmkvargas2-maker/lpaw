@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro com Validação Dinâmica - Tema 5</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: #0f172a;
+            color: #ffffff;
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.4rem;
+        }
+
+        header p {
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .cadastro-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 480px;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .cadastro-container h2 {
+            font-size: 1.35rem;
+            margin-bottom: 1.5rem;
+            color: #0f172a;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 0.5rem;
+        }
+
+        .campo-grupo {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 1.1rem;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            font-size: 0.92rem;
+            color: #334155;
+        }
+
+        input {
+            padding: 0.75rem;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 1rem;
+            background-color: #f8fafc;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background-color: #ffffff;
+        }
+
+        /* Estados visuais de validação */
+        input.invalido {
+            border-color: #dc2626;
+            background-color: #fef2f2;
+        }
+
+        input.valido {
+            border-color: #16a34a;
+            background-color: #f0fdf4;
+        }
+
+        .mensagem-erro {
+            color: #dc2626;
+            font-size: 0.82rem;
+            margin-top: 0.3rem;
+            min-height: 1.1rem;
+        }
+
+        .requisitos-senha {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 0.2rem;
+        }
+
+        .botoes-grupo {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        button {
+            flex: 1;
+            padding: 0.85rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            background-color: #2563eb;
+            color: #ffffff;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        button.secundario {
+            background-color: #64748b;
+        }
+
+        button.secundario:hover {
+            background-color: #475569;
+        }
+
+        /* Banner de Feedback Geral (Erro ou Sucesso) */
+        .feedback-geral {
+            margin-top: 1.2rem;
+            padding: 1rem;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: none;
+        }
+
+        .feedback-geral.sucesso {
+            display: block;
+            background-color: #dcfce7;
+            color: #166534;
+            border-left: 4px solid #16a34a;
+        }
+
+        .feedback-geral.erro {
+            display: block;
+            background-color: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #dc2626;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1rem;
+            background-color: #e2e8f0;
+            font-size: 0.9rem;
+            color: #475569;
+        }
+
+        /* Responsividade para dispositivos móveis */
+        @media (max-width: 480px) {
+            .cadastro-container {
+                padding: 1.5rem;
+            }
+
+            .botoes-grupo {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Portal do Usuário</h1>
+        <p>Crie sua conta com validação instantânea de dados</p>
+    </header>
+
+    <main>
+        <section class="cadastro-container" aria-labelledby="titulo-cadastro">
+            <h2 id="titulo-cadastro">Formulário de Cadastro</h2>
+
+            <form id="form-cadastro" novalidate>
+                <div class="campo-grupo">
+                    <label for="nome">Nome Completo *</label>
+                    <input type="text" id="nome" name="nome" placeholder="Ex: Maria Silva" required>
+                    <span id="erro-nome" class="mensagem-erro" aria-live="polite"></span>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="email">E-mail *</label>
+                    <input type="email" id="email" name="email" placeholder="Ex: maria@email.com" required>
+                    <span id="erro-email" class="mensagem-erro" aria-live="polite"></span>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="senha">Senha *</label>
+                    <input type="password" id="senha" name="senha" placeholder="Crie uma senha forte" required>
+                    <span class="requisitos-senha">Mínimo de 8 caracteres, com 1 letra maiúscula e 1 número.</span>
+                    <span id="erro-senha" class="mensagem-erro" aria-live="polite"></span>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="confirmar-senha">Confirmar Senha *</label>
+                    <input type="password" id="confirmar-senha" name="confirmar-senha" placeholder="Repita a senha" required>
+                    <span id="erro-confirmar" class="mensagem-erro" aria-live="polite"></span>
+                </div>
+
+                <div class="botoes-grupo">
+                    <button type="submit">Cadastrar</button>
+                    <button type="button" id="btn-limpar" class="secundario">Limpar</button>
+                </div>
+
+                <div id="feedback-geral" class="feedback-geral" role="alert" aria-live="assertive"></div>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>Trabalho Prático de Desenvolvimento Web &copy; 2026</p>
+    </footer>
+
+    <script>
+        // Seleção dos elementos do DOM
+        const form = document.getElementById('form-cadastro');
+        const inputNome = document.getElementById('nome');
+        const inputEmail = document.getElementById('email');
+        const inputSenha = document.getElementById('senha');
+        const inputConfirmar = document.getElementById('confirmar-senha');
+        const btnLimpar = document.getElementById('btn-limpar');
+        const feedbackGeral = document.getElementById('feedback-geral');
+
+        // Função auxiliar para atualizar o estado visual de cada campo
+        function definirEstadoCampo(input, spanErro, mensagemErro) {
+            if (mensagemErro) {
+                input.classList.add('invalido');
+                input.classList.remove('valido');
+                spanErro.textContent = mensagemErro;
+                return false;
+            } else {
+                input.classList.remove('invalido');
+                input.classList.add('valido');
+                spanErro.textContent = '';
+                return true;
+            }
+        }
+
+        // Validações individuais
+        function validarNome() {
+            const valor = inputNome.value.trim();
+            const spanErro = document.getElementById('erro-nome');
+
+            if (valor === '') {
+                return definirEstadoCampo(inputNome, spanErro, 'O nome é obrigatório.');
+            }
+            if (valor.length < 3) {
+                return definirEstadoCampo(inputNome, spanErro, 'O nome deve ter pelo menos 3 caracteres.');
+            }
+            return definirEstadoCampo(inputNome, spanErro, '');
+        }
+
+        function validarEmail() {
+            const valor = inputEmail.value.trim();
+            const spanErro = document.getElementById('erro-email');
+            const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (valor === '') {
+                return definirEstadoCampo(inputEmail, spanErro, 'O e-mail é obrigatório.');
+            }
+            if (!regexEmail.test(valor)) {
+                return definirEstadoCampo(inputEmail, spanErro, 'Insira um endereço de e-mail válido.');
+            }
+            return definirEstadoCampo(inputEmail, spanErro, '');
+        }
+
+        function validarSenha() {
+            const valor = inputSenha.value;
+            const spanErro = document.getElementById('erro-senha');
+            const temMaiuscula = /[A-Z]/.test(valor);
+            const temNumero = /[0-9]/.test(valor);
+
+            if (valor === '') {
+                return definirEstadoCampo(inputSenha, spanErro, 'A senha é obrigatória.');
+            }
+            if (valor.length < 8) {
+                return definirEstadoCampo(inputSenha, spanErro, 'A senha deve ter no mínimo 8 caracteres.');
+            }
+            if (!temMaiuscula || !temNumero) {
+                return definirEstadoCampo(inputSenha, spanErro, 'Inclua pelo menos 1 letra maiúscula e 1 número.');
+            }
+            return definirEstadoCampo(inputSenha, spanErro, '');
+        }
+
+        function validarConfirmacao() {
+            const valor = inputConfirmar.value;
+            const spanErro = document.getElementById('erro-confirmar');
+
+            if (valor === '') {
+                return definirEstadoCampo(inputConfirmar, spanErro, 'A confirmação de senha é obrigatória.');
+            }
+            if (valor !== inputSenha.value) {
+                return definirEstadoCampo(inputConfirmar, spanErro, 'As senhas não coincidem.');
+            }
+            return definirEstadoCampo(inputConfirmar, spanErro, '');
+        }
+
+        // Escuta de eventos em tempo real (enquanto o usuário digita)
+        inputNome.addEventListener('input', validarNome);
+        inputEmail.addEventListener('input', validarEmail);
+        inputSenha.addEventListener('input', () => {
+            validarSenha();
+            if (inputConfirmar.value !== '') {
+                validarConfirmacao();
+            }
+        });
+        inputConfirmar.addEventListener('input', validarConfirmacao);
+
+        // Limpar formulário e estados
+        function resetarFormulario() {
+            form.reset();
+            [inputNome, inputEmail, inputSenha, inputConfirmar].forEach(input => {
+                input.classList.remove('valido', 'invalido');
+            });
+            document.querySelectorAll('.mensagem-erro').forEach(span => {
+                span.textContent = '';
+            });
+            feedbackGeral.className = 'feedback-geral';
+            feedbackGeral.textContent = '';
+        }
+
+        btnLimpar.addEventListener('click', () => {
+            resetarFormulario();
+            inputNome.focus();
+        });
+
+        // Validação final no envio (submit)
+        form.addEventListener('submit', (evento) => {
+            evento.preventDefault();
+
+            const nomeValido = validarNome();
+            const emailValido = validarEmail();
+            const senhaValida = validarSenha();
+            const confirmacaoValida = validarConfirmacao();
+
+            if (nomeValido && emailValido && senhaValida && confirmacaoValida) {
+                const nomeUsuario = inputNome.value.trim();
+                resetarFormulario();
+                feedbackGeral.className = 'feedback-geral sucesso';
+                feedbackGeral.textContent = `Cadastro realizado com sucesso! Bem-vindo(a), ${nomeUsuario}.`;
+            } else {
+                feedbackGeral.className = 'feedback-geral erro';
+                feedbackGeral.textContent = 'Por favor, corrija os campos destacados em vermelho antes de enviar.';
+            }
+        });
+    </script>
+</body>
+</html>
